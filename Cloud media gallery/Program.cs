@@ -39,6 +39,7 @@ builder.Services.Configure<Microsoft.AspNetCore.Http.Features.FormOptions>(o =>
 
 
 builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection("Storage"));
+builder.Services.AddScoped<IMediaStorage, LocalMediaStorage>();
 builder.Services.AddScoped<LocalMediaStorage>();
 builder.Services.AddScoped<AzureBlobMediaStorage>();
 builder.Services.AddScoped<MediaStorageFactory>();

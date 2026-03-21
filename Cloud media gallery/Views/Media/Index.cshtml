@@ -1,0 +1,106 @@
+﻿@model IEnumerable<Cloud_media_gallery.Models.MediaFile>
+
+@{
+    ViewData["Title"] = "My Media Gallery";
+    var currentType = ViewBag.CurrentType as string ?? "all";
+}
+
+<div class="container mt-4">
+
+    <h1 class="mb-4 text-center">Cloud Media Gallery</h1>
+
+    
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Upload" enctype="multipart/form-data" class="row g-3 align-items-end">
+                <div class="col-md-5">
+                    <label class="form-label">File</label>
+                    <input type="file" name="file" class="form-control" accept="image/*,video/*" required />
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Tags (comma separated)</label>
+                    <input type="text" name="tags" class="form-control" placeholder="nature, family, meme" />
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100 mt-4">Upload</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    
+    <div class="d-flex flex-wrap gap-3 mb-4">
+        <div class="btn-group">
+            <a asp-action="Index" class="btn btn-outline-secondary @(currentType == "all" ? "active" : "")">All</a>
+            <a asp-action="Index" asp-route-type="image" class="btn btn-outline-secondary @(currentType == "image" ? "active" : "")">Images</a>
+            <a asp-action="Index" asp-route-type="video" class="btn btn-outline-secondary @(currentType == "video" ? "active" : "")">Videos</a>
+        </div>
+
+        <form asp-action="Index" method="get" class="d-flex gap-2 flex-grow-1">
+            <input type="text" name="search" value="@ViewBag.Search" class="form-control" placeholder="Search by filename..." />
+            <button type="submit" class="btn btn-outline-primary">Search</button>
+        </form>
+
+        <select name="tag" onchange="location.href='?tag='+this.value" class="form-select w-auto">
+            <option value="">All tags</option>
+            @foreach (var t in (IEnumerable<string>)ViewBag.Tags)
+            {
+                <option value="@t" selected="@(ViewBag.CurrentTag == t)">@t</option>
+            }
+        </select>
+    </div>
+
+   
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info text-center">
+            No files yet. Upload your first media file!
+        </div>
+    }
+    else
+    {
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-md-3 row-cols-lg-4 g-4">
+            @foreach (var item in Model)
+            {
+                <div class="col">
+                    <div class="card h-100 shadow-sm">
+                        @if (item.MediaType == Cloud_media_gallery.Models.MediaType.Image)
+                        {
+                            <img src="@item.Url" class="card-img-top" alt="@item.OriginalFileName" style="height:180px; object-fit:cover;">
+                        }
+                        else
+                        {
+                            <video src="@item.Url" class="card-img-top" style="height:180px; object-fit:cover;" controls muted loop></video>
+                        }
+
+                        <div class="card-body">
+                            <h6 class="card-title text-truncate" title="@item.OriginalFileName">
+                                @item.OriginalFileName
+                            </h6>
+                            <p class="card-text small text-muted">
+                                @item.UploadedAtUtc.ToString("dd MMM yyyy HH:mm")
+                                <br />
+                                @(item.SizeBytes / 1024) KB
+                            </p>
+
+                            <div class="d-flex flex-wrap gap-1">
+                                @foreach (var mt in item.MediaFileTags)
+                                {
+                                    <span class="badge bg-primary">@mt.Tag.Name</span>
+                                }
+                            </div>
+                        </div>
+
+                        <div class="card-footer bg-transparent border-0 d-flex justify-content-between">
+                            <a href="@item.Url" target="_blank" class="btn btn-sm btn-outline-secondary">Open</a>
+                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this file?');">Delete</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
